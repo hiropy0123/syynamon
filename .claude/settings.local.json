@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pyenv local:*)",
+      "Bash(uv venv:*)",
+      "Bash(uv pip install:*)",
+      "Bash(git init:*)",
+      "Bash(/Users/max/Projects/syynamon/.venv/bin/python:*)",
+      "Bash(.venv/bin/python:*)",
+      "Bash(.venv/bin/ruff check:*)",
+      "Bash(git -C /Users/max/Projects/syynamon status)",
+      "Bash(git -C /Users/max/Projects/syynamon diff)",
+      "Bash(git -C /Users/max/Projects/syynamon log --oneline -5)",
+      "Bash(git -C /Users/max/Projects/syynamon diff --cached --stat)"
+    ]
+  }
+}
