@@ -1,0 +1,74 @@
+services:
+  api:
+    build: .
+    platform: linux/amd64
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    env_file: .env
+    environment:
+      - SYYNAMON_DATABASE_URL=postgresql+asyncpg://syynamon:syynamon@postgres:5432/syynamon
+      - SYYNAMON_DATABASE_URL_SYNC=postgresql://syynamon:syynamon@postgres:5432/syynamon
+      - SYYNAMON_REDIS_URL=redis://redis:6379/0
+      - SYYNAMON_CELERY_BROKER_URL=redis://redis:6379/1
+      - SYYNAMON_CELERY_RESULT_BACKEND=redis://redis:6379/2
+    volumes:
+      - uploads:/tmp/syynamon/uploads
+      - ./ml_models:/app/ml_models
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build: .
+    platform: linux/amd64
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    env_file: .env
+    environment:
+      - SYYNAMON_DATABASE_URL=postgresql+asyncpg://syynamon:syynamon@postgres:5432/syynamon
+      - SYYNAMON_DATABASE_URL_SYNC=postgresql://syynamon:syynamon@postgres:5432/syynamon
+      - SYYNAMON_REDIS_URL=redis://redis:6379/0
+      - SYYNAMON_CELERY_BROKER_URL=redis://redis:6379/1
+      - SYYNAMON_CELERY_RESULT_BACKEND=redis://redis:6379/2
+    volumes:
+      - uploads:/tmp/syynamon/uploads
+      - ./ml_models:/app/ml_models
+    command: >
+      celery -A app.workers.celery_app worker
+      --loglevel=info --concurrency=2
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: syynamon
+      POSTGRES_USER: syynamon
+      POSTGRES_PASSWORD: syynamon
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U syynamon"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
+  uploads:
