@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.venv/
+venv/
+
+# ML Models (large files)
+ml_models/*.pt
+ml_models/*.pth
+ml_models/*.bin
+ml_models/*.onnx
+
+# Uploads
+/tmp/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
