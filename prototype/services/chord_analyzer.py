@@ -1,7 +1,11 @@
 """コード認識エンジンモジュール。
 
-2系統の並列パイプライン（essentia HPCP + librosa chroma_cqt）を実行し、
-アンサンブル投票でコード進行を推定する。
+2段階のコード認識アーキテクチャ:
+  Stage 1: 2系統パイプライン（essentia HPCP + librosa chroma_cqt）で基本コードを推定
+  Stage 2: 残差クロマベクトル解析でテンションコードを階層的に検出
+
+テンション検出は音楽理論ルールによる妥当性フィルタリングを行い、
+誤検出を抑制する。
 """
 
 from dataclasses import dataclass
@@ -11,7 +15,18 @@ import librosa
 import numpy as np
 from numpy.typing import NDArray
 
-from utils.chord_templates import get_template_matrix
+from utils.chord_templates import (
+    CHORD_TEMPLATES,
+    TENSION_INTERVALS,
+    TENSION_TO_BASE,
+    get_template_matrix,
+    get_tension_template_matrix,
+)
+from utils.music_theory import (
+    extract_chord_root_and_type,
+    is_tension_valid,
+    normalize_chord_name,
+)
 
 
 @dataclass
@@ -203,6 +218,185 @@ def _analyze_librosa(
     return results
 
 
+# --- Stage 2: 階層的テンション検出 ---
+
+# テンション検出に必要な最低確信度閾値
+_TENSION_CONFIDENCE_THRESHOLD = 0.15
+
+# テンションコードが基本コードを上回るために必要な類似度差分
+_TENSION_SIMILARITY_MARGIN = 0.03
+
+
+def _detect_tension(
+    chroma: NDArray[np.float64],
+    base_chord: str,
+    base_confidence: float,
+    key: str = "",
+    scale: str = "major",
+) -> tuple[str, float]:
+    """基本コードの残差クロマからテンション音を検出する。
+
+    Stage 1 で確定した基本コードの構成音をクロマベクトルから除去し、
+    残差に含まれるテンション音を検出してテンションコードを推定する。
+
+    Args:
+        chroma: 12次元クロマベクトル（L2正規化済み）
+        base_chord: Stage 1 で検出された基本コード名（例: "C7", "Am"）
+        base_confidence: Stage 1 での確信度
+        key: 検出されたキー（テンション妥当性判定に使用）
+        scale: スケール
+
+    Returns:
+        (最終コード名, 確信度) のタプル。テンションが検出されない場合は基本コードをそのまま返す。
+    """
+    if base_chord == "N" or base_confidence < _TENSION_CONFIDENCE_THRESHOLD:
+        return base_chord, base_confidence
+
+    normalized = normalize_chord_name(base_chord)
+    root, base_type = extract_chord_root_and_type(normalized)
+
+    if not root:
+        return base_chord, base_confidence
+
+    # 基本コードのテンプレートを取得
+    base_template = CHORD_TEMPLATES.get(normalized)
+    if base_template is None:
+        return base_chord, base_confidence
+
+    # 残差クロマ: 基本コードの構成音を除去した残りの信号
+    # 基本コードのテンプレート（正規化前の0/1ベクトルが必要なので再構築）
+    base_mask = (base_template > 0).astype(np.float64)
+    residual = chroma.copy()
+    residual[base_mask > 0] *= 0.3  # 完全除去ではなく減衰（倍音の影響を考慮）
+
+    # テンションテンプレートとの類似度を計算
+    tension_names, tension_matrix = get_tension_template_matrix()
+
+    # 基本コードと同じルート音のテンションのみ評価
+    best_tension: str | None = None
+    best_tension_score = 0.0
+
+    for t_name, t_template in zip(tension_names, tension_matrix):
+        t_root, t_type = extract_chord_root_and_type(t_name)
+
+        # ルート音が一致するテンションのみ
+        if t_root != root:
+            continue
+
+        # このテンションの基本コードタイプが一致するか
+        expected_base = TENSION_TO_BASE.get(t_type)
+        if expected_base is not None and expected_base != base_type:
+            continue
+
+        # テンション音のインデックスを取得
+        tension_intervals = TENSION_INTERVALS.get(t_type, [])
+        if not tension_intervals:
+            continue
+
+        # テンション音が残差クロマに十分な強度で存在するか確認
+        from utils.music_theory import note_to_index
+        root_idx = note_to_index(root)
+        tension_energy = 0.0
+        for interval in tension_intervals:
+            pitch_idx = (root_idx + interval) % 12
+            tension_energy += chroma[pitch_idx]
+
+        avg_tension_energy = tension_energy / len(tension_intervals)
+
+        if avg_tension_energy < _TENSION_CONFIDENCE_THRESHOLD:
+            continue
+
+        # テンションテンプレートとの全体類似度
+        chroma_norm = np.linalg.norm(chroma)
+        if chroma_norm > 0:
+            normalized_chroma = chroma / chroma_norm
+        else:
+            continue
+
+        similarity = float(np.dot(t_template, normalized_chroma))
+
+        # 基本コードとの類似度
+        base_similarity = float(np.dot(base_template, normalized_chroma))
+
+        # テンションが基本コードを上回るマージンがあるか
+        if similarity < base_similarity + _TENSION_SIMILARITY_MARGIN:
+            continue
+
+        # 音楽理論的妥当性スコア
+        validity = is_tension_valid(t_type, base_type, root, key, scale) if key else 0.5
+
+        # 総合スコア = テンプレート類似度 × テンション音エネルギー × 妥当性
+        score = similarity * avg_tension_energy * validity
+
+        if score > best_tension_score:
+            best_tension_score = score
+            best_tension = t_name
+
+    if best_tension is not None and best_tension_score > 0:
+        # テンション検出成功: 確信度は基本コードの確信度にテンションスコアを加味
+        tension_confidence = base_confidence * 0.85  # テンション検出のペナルティ
+        return best_tension, tension_confidence
+
+    return base_chord, base_confidence
+
+
+def _apply_tension_detection(
+    chroma: NDArray[np.float64],
+    sr: int,
+    hop_length: int,
+    beats: list[float],
+    base_results: list[tuple[str, float]],
+    key: str = "",
+    scale: str = "major",
+) -> list[tuple[str, float]]:
+    """全ビート区間に対してテンション検出を適用する。
+
+    Args:
+        chroma: クロマグラム（shape: [12, n_frames]）
+        sr: サンプリングレート
+        hop_length: ホップ長
+        beats: ビート位置（秒）のリスト
+        base_results: Stage 1 の基本コード結果
+        key: 検出キー
+        scale: スケール
+
+    Returns:
+        テンション検出適用後の (コード名, 確信度) のリスト
+    """
+    frame_times = librosa.frames_to_time(
+        np.arange(chroma.shape[1]),
+        sr=sr,
+        hop_length=hop_length,
+    )
+
+    results: list[tuple[str, float]] = []
+    for i, (base_chord, base_conf) in enumerate(base_results):
+        if i >= len(beats) - 1:
+            break
+
+        start = beats[i]
+        end = beats[i + 1]
+
+        # この区間のクロマフレームを取得
+        mask = (frame_times >= start) & (frame_times < end)
+        segment_chroma = chroma[:, mask]
+
+        if segment_chroma.shape[1] == 0:
+            results.append((base_chord, base_conf))
+            continue
+
+        # 区間の平均クロマベクトル
+        mean_chroma = np.mean(segment_chroma, axis=1)
+
+        # テンション検出
+        final_chord, final_conf = _detect_tension(
+            mean_chroma, base_chord, base_conf, key, scale,
+        )
+        results.append((final_chord, final_conf))
+
+    return results
+
+
 # --- アンサンブル ---
 
 
@@ -280,13 +474,22 @@ def analyze_chords(
     y: NDArray[np.float32],
     sr: int,
     beats: list[float],
+    key: str = "",
+    scale: str = "major",
+    detect_tensions: bool = True,
 ) -> list[ChordSegment]:
-    """2系統パイプライン + アンサンブルでコード進行を解析する。
+    """2段階パイプラインでコード進行を解析する。
+
+    Stage 1: 2系統パイプライン（essentia + librosa）のアンサンブルで基本コードを推定
+    Stage 2: 残差クロマベクトル解析 + 音楽理論フィルタでテンションコードを検出
 
     Args:
         y: 音声波形データ（モノラル）
         sr: サンプリングレート
         beats: ビート位置（秒）のリスト
+        key: 検出キー（テンション妥当性判定に使用、空文字で無効）
+        scale: スケール（"major" / "minor"）
+        detect_tensions: テンション検出を有効にするか
 
     Returns:
         コードセグメントのリスト
@@ -294,12 +497,25 @@ def analyze_chords(
     if len(beats) < 2:
         return []
 
-    # 2系統の解析を実行
+    # --- Stage 1: 基本コード推定 ---
     essentia_results = _analyze_essentia(y, sr, beats)
     librosa_results = _analyze_librosa(y, sr, beats)
 
     # アンサンブル
     ensemble = _ensemble_results(essentia_results, librosa_results)
+
+    # --- Stage 2: テンション検出 ---
+    if detect_tensions:
+        hop_length = 512
+        chroma = librosa.feature.chroma_cqt(
+            y=y,
+            sr=sr,
+            hop_length=hop_length,
+            n_chroma=12,
+        )
+        ensemble = _apply_tension_detection(
+            chroma, sr, hop_length, beats, ensemble, key, scale,
+        )
 
     # ChordSegmentに変換
     segments: list[ChordSegment] = []

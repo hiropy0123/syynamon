@@ -11,7 +11,17 @@
       "Bash(git -C /Users/max/Projects/syynamon status)",
       "Bash(git -C /Users/max/Projects/syynamon diff)",
       "Bash(git -C /Users/max/Projects/syynamon log --oneline -5)",
-      "Bash(git -C /Users/max/Projects/syynamon diff --cached --stat)"
+      "Bash(git -C /Users/max/Projects/syynamon diff --cached --stat)",
+      "mcp__desktop-commander__list_directory",
+      "mcp__desktop-commander__read_file",
+      "Bash(python -m pytest:*)",
+      "Bash(pip install:*)",
+      "Bash(python:*)",
+      "WebFetch(domain:ai.google.dev)",
+      "WebFetch(domain:docs.cloud.google.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:pypi.org)",
+      "WebFetch(domain:docs.pytorch.org)"
     ]
   }
 }
