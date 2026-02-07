@@ -41,7 +41,8 @@
       "Bash(docker pull:*)",
       "Bash(curl:*)",
       "Bash(python3:*)",
-      "Bash(python3.12 -m pytest:*)"
+      "Bash(python3.12 -m pytest:*)",
+      "Bash(wc:*)"
     ]
   }
 }

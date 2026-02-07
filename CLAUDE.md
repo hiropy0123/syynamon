@@ -4,18 +4,17 @@
 **Syynamon** - AI-powered chord recognition app that analyzes audio files (mp3/wav) and maps chord progressions to lyrics. Targeting Logic Pro Chord ID-level accuracy.
 
 ## Current Phase
-**Phase 2: FastAPI Backend** - 本番対応の REST API バックエンド。3系統コード認識アンサンブル（essentia + librosa + BTC）、Claude API による LLM 補正、PostgreSQL + Redis/Celery 非同期処理。
+**Phase 2: FastAPI Backend** - 本番対応の REST API バックエンド。2系統コード認識アンサンブル（essentia + librosa）、Claude API による LLM 補正、PostgreSQL + Redis/Celery 非同期処理。
 
 ## Tech Stack
 ### Phase 1 (Streamlit Prototype) ✅ 完了
 - Python 3.12, Streamlit, librosa 0.11, essentia 2.1b6, numpy, scipy, matplotlib, soundfile
 - torch + torchaudio（Demucs ボーカル分離）, faster-whisper（歌詞文字起こし）
 
-### Phase 2 (FastAPI Backend) 🔧 開発中
+### Phase 2 (FastAPI Backend) ✅ 完了
 - Python 3.12, FastAPI, Uvicorn, pydantic-settings
 - PostgreSQL 16 + SQLAlchemy 2.0 (async) + Alembic
 - Redis 7 + Celery 5
-- BTC (Bi-directional Transformer) — 第3コード認識パイプライン
 - Anthropic SDK（Claude API）— LLM コード進行補正
 - Docker Compose（API + Worker + PostgreSQL + Redis）
 
@@ -55,8 +54,7 @@ syynamon/
 │   │   │   ├── audio_service.py        # 音声読み込み
 │   │   │   ├── beat_service.py         # ビート検出
 │   │   │   ├── key_service.py          # キー検出
-│   │   │   ├── chord_service.py        # 3系統コード認識アンサンブル
-│   │   │   ├── btc_service.py          # BTC Transformer パイプライン
+│   │   │   ├── chord_service.py        # 2系統コード認識アンサンブル
 │   │   │   ├── demucs_service.py       # ボーカル分離
 │   │   │   ├── lyrics_service.py       # 歌詞文字起こし
 │   │   │   └── llm_service.py          # Claude API 補正
@@ -72,7 +70,6 @@ syynamon/
 │   │       ├── chord_templates.py      # ← prototype から移植
 │   │       └── music_theory.py         # ← prototype から移植
 │   ├── alembic/                        # DB マイグレーション
-│   ├── ml_models/                      # BTC モデル weights
 │   ├── tests/
 │   ├── requirements.txt
 │   ├── Dockerfile
@@ -92,7 +89,7 @@ GET    /health               ヘルスチェック
 ```
 
 ## Chord Analysis Architecture (Phase 2)
-Three parallel pipelines with 3-way ensemble voting:
+2系統パイプラインによるアンサンブル:
 
 **Pipeline A (essentia):**
 FrameCutter → Windowing → Spectrum → SpectralPeaks → HPCP → ChordsDetection
@@ -100,11 +97,7 @@ FrameCutter → Windowing → Spectrum → SpectralPeaks → HPCP → ChordsDete
 **Pipeline B (librosa):**
 librosa.feature.chroma_cqt() → cosine similarity vs chord templates → per-beat voting
 
-**Pipeline C (BTC):**
-CQT spectrogram → Bi-directional Transformer → frame-level labels → per-beat voting
-
-**Ensemble:** 3/3一致→最高確信度, 2/3一致→多数決, 全不一致→最高確信度（ペナルティ）
-BTC 利用不可時は 2系統にフォールバック。
+**Ensemble:** 2/2一致→最高確信度, 不一致→最高確信度（ペナルティ）
 
 **Stage 2 (Tension Detection):** 残差クロマベクトル解析 + 音楽理論フィルタ
 
@@ -194,5 +187,4 @@ docker compose exec api alembic upgrade head  # マイグレーション
 ## Reference
 - Full architecture doc: `syynamon-claude-code-prompt.md`
 - ChordMini (similar OSS): https://github.com/ptnghia-j/ChordMiniApp
-- BTC: https://github.com/jayg996/BTC-ISMIR19
 - essentia docs: https://essentia.upf.edu/reference/
