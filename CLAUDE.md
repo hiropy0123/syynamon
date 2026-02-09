@@ -4,7 +4,7 @@
 **Syynamon** - AI-powered chord recognition app that analyzes audio files (mp3/wav) and maps chord progressions to lyrics. Targeting Logic Pro Chord ID-level accuracy.
 
 ## Current Phase
-**Phase 2: FastAPI Backend** - 本番対応の REST API バックエンド。2系統コード認識アンサンブル（essentia + librosa）、Claude API による LLM 補正、PostgreSQL + Redis/Celery 非同期処理。
+**Phase 4: React Native Expo Mobile App** - iOS/Android ネイティブアプリ。Expo SDK 54 + Expo Router + TanStack Query + Zustand + expo-sqlite。
 
 ## Tech Stack
 ### Phase 1 (Streamlit Prototype) ✅ 完了

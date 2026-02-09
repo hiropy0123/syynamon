@@ -42,7 +42,18 @@
       "Bash(curl:*)",
       "Bash(python3:*)",
       "Bash(python3.12 -m pytest:*)",
-      "Bash(wc:*)"
+      "Bash(wc:*)",
+      "Bash(node --version:*)",
+      "Bash(npm --version:*)",
+      "Bash(npx:*)",
+      "Bash(git -C /Users/max/Projects/syynamon log --oneline --all)",
+      "Bash(git -C /Users/max/Projects/syynamon log:*)",
+      "Bash(git -C /Users/max/Projects/syynamon show f15fcf0 --stat)",
+      "Bash(grep:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(npm run build:*)",
+      "Bash(git -C /Users/max/Projects/syynamon/mobile mv constants/Colors.ts constants/colors.ts)"
     ]
   }
 }
