@@ -1,19 +1,72 @@
 import Link from "next/link";
-import { Music, Mic, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight, AudioLines, Mic2, Sparkles } from "lucide-react";
+
+const features = [
+  {
+    no: "01",
+    icon: AudioLines,
+    title: "コード認識",
+    body: "essentia HPCP + librosa chroma_cqt のデュアルパイプラインで高精度なコード検出を実現",
+  },
+  {
+    no: "02",
+    icon: Mic2,
+    title: "歌詞同期",
+    body: "Demucs ボーカル分離 + faster-whisper でワードレベルの歌詞タイムスタンプを生成",
+  },
+  {
+    no: "03",
+    icon: Sparkles,
+    title: "LLM 補正",
+    body: "Claude / Gemini API による音楽理論ベースのコード進行補正と楽曲構造推定",
+  },
+] as const;
+
+/** ヒーロー背景の静的波形装飾(決定的な擬似波形。SSR セーフ) */
+function HeroWaveform() {
+  const bars = Array.from({ length: 96 }, (_, i) => {
+    const h = 16 + 72 * Math.abs(Math.sin(i * 0.35) * Math.sin(i * 0.11) );
+    return { x: i * 12.5 + 6, h };
+  });
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-x-0 top-10 h-56 w-full text-accent opacity-10"
+      viewBox="0 0 1200 200"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {bars.map((bar) => (
+        <line
+          key={bar.x}
+          x1={bar.x}
+          x2={bar.x}
+          y1={100 - bar.h / 2}
+          y2={100 + bar.h / 2}
+          stroke="currentColor"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      ))}
+    </svg>
+  );
+}
 
 /** ランディングページ */
 export default function HomePage() {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-20">
+    <div className="relative overflow-hidden px-4 py-24">
+      <HeroWaveform />
+
       {/* ヒーローセクション */}
-      <div className="text-center max-w-3xl mx-auto">
-        <h1 className="text-5xl font-bold tracking-tight mb-6">
-          <span className="text-primary">Syynamon</span>
-        </h1>
-        <p className="text-xl text-muted-foreground mb-4">
+      <div className="relative mx-auto max-w-3xl text-center">
+        <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
           AI-Powered Chord Analyzer
         </p>
-        <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
+        <h1 className="mb-6 text-5xl font-semibold tracking-tight text-ink sm:text-6xl">
+          Syynamon
+        </h1>
+        <p className="mx-auto mb-10 max-w-xl text-lg leading-relaxed text-ink-secondary">
           音声ファイルからコード進行と歌詞を自動解析。
           <br />
           LLM による音楽理論ベースの補正で高精度な結果を実現。
@@ -21,41 +74,34 @@ export default function HomePage() {
 
         <Link
           href="/analyze"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl text-lg font-semibold hover:opacity-90 transition-opacity"
+          className="inline-flex h-12 items-center gap-2 rounded-md bg-accent px-6 text-base font-medium text-accent-ink transition-colors duration-150 hover:bg-accent-hover"
         >
           解析を始める
-          <ArrowRight className="w-5 h-5" />
+          <ArrowRight className="h-5 w-5" />
         </Link>
       </div>
 
       {/* 特徴セクション */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24 max-w-4xl mx-auto">
-        <div className="flex flex-col items-center text-center p-6 rounded-xl border border-border">
-          <Music className="w-10 h-10 text-primary mb-4" />
-          <h3 className="text-lg font-semibold mb-2">コード認識</h3>
-          <p className="text-sm text-muted-foreground">
-            essentia HPCP + librosa chroma_cqt のデュアルパイプラインで
-            高精度なコード検出を実現
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center text-center p-6 rounded-xl border border-border">
-          <Mic className="w-10 h-10 text-primary mb-4" />
-          <h3 className="text-lg font-semibold mb-2">歌詞同期</h3>
-          <p className="text-sm text-muted-foreground">
-            Demucs ボーカル分離 + faster-whisper で
-            ワードレベルの歌詞タイムスタンプを生成
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center text-center p-6 rounded-xl border border-border">
-          <Sparkles className="w-10 h-10 text-primary mb-4" />
-          <h3 className="text-lg font-semibold mb-2">LLM 補正</h3>
-          <p className="text-sm text-muted-foreground">
-            Claude / Gemini API による音楽理論ベースの
-            コード進行補正と楽曲構造推定
-          </p>
-        </div>
+      <div className="relative mx-auto mt-24 grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-3">
+        {features.map((feature) => (
+          <div
+            key={feature.no}
+            className="rounded-lg border border-hairline bg-surface p-6"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <feature.icon className="h-6 w-6 text-accent" />
+              <span className="font-mono text-xs text-ink-muted">
+                {feature.no}
+              </span>
+            </div>
+            <h3 className="mb-2 text-base font-semibold text-ink">
+              {feature.title}
+            </h3>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              {feature.body}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
