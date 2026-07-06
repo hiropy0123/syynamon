@@ -28,7 +28,7 @@ export function ThemeToggle() {
     setTheme(next);
   }
 
-  /** DOM にテーマクラスを適用 */
+  /** DOM に data-theme 属性を適用(既定はダーク) */
   useEffect(() => {
     const root = document.documentElement;
 
@@ -36,9 +36,9 @@ export function ThemeToggle() {
       const prefersDark = window.matchMedia(
         "(prefers-color-scheme: dark)"
       ).matches;
-      root.classList.toggle("dark", prefersDark);
+      root.dataset.theme = prefersDark ? "dark" : "light";
     } else {
-      root.classList.toggle("dark", theme === "dark");
+      root.dataset.theme = theme;
     }
   }, [theme]);
 
@@ -48,7 +48,7 @@ export function ThemeToggle() {
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = (e: MediaQueryListEvent) => {
-      document.documentElement.classList.toggle("dark", e.matches);
+      document.documentElement.dataset.theme = e.matches ? "dark" : "light";
     };
 
     mediaQuery.addEventListener("change", handler);
@@ -63,9 +63,8 @@ export function ThemeToggle() {
       type="button"
       onClick={cycleTheme}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md p-2 text-sm transition-colors",
-        "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
-        "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+        "inline-flex items-center gap-1.5 rounded-md p-2 text-sm transition-colors duration-150",
+        "text-ink-secondary hover:bg-raised hover:text-ink"
       )}
       aria-label={`テーマ切替: 現在 ${current.label}`}
       title={current.label}
