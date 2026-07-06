@@ -190,7 +190,7 @@ export function ExportDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* オーバーレイ背景 */}
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
         role="presentation"
       />
@@ -202,8 +202,7 @@ export function ExportDialog({
         aria-label="エクスポート"
         className={cn(
           "relative z-10 w-full max-w-2xl",
-          "rounded-xl border border-zinc-200 bg-white shadow-2xl",
-          "dark:border-zinc-700 dark:bg-zinc-900",
+          "rounded-xl border border-hairline bg-overlay",
           "mx-4 max-h-[90vh] overflow-hidden"
         )}
       >
@@ -211,18 +210,17 @@ export function ExportDialog({
         <div
           className={cn(
             "flex items-center justify-between px-6 py-4",
-            "border-b border-zinc-200 dark:border-zinc-700"
+            "border-b border-hairline"
           )}
         >
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          <h2 className="text-lg font-semibold text-ink">
             エクスポート
           </h2>
           <button
             onClick={onClose}
             className={cn(
               "rounded-md p-1.5 transition-colors",
-              "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600",
-              "dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+              "text-ink-muted hover:bg-raised hover:text-ink"
             )}
             aria-label="閉じる"
           >
@@ -234,7 +232,7 @@ export function ExportDialog({
         <div className="overflow-y-auto p-6" style={{ maxHeight: "calc(90vh - 140px)" }}>
           {/* フォーマット選択 */}
           <fieldset className="mb-4">
-            <legend className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <legend className="mb-2 text-sm font-medium text-ink-secondary">
               出力形式
             </legend>
             <div className="space-y-2">
@@ -242,10 +240,10 @@ export function ExportDialog({
                 <label
                   key={option.value}
                   className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors",
+                    "flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 transition-colors",
                     format === option.value
-                      ? "border-violet-400 bg-violet-50 dark:border-violet-600 dark:bg-violet-950/30"
-                      : "border-zinc-200 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800/50",
+                      ? "border-accent bg-accent-subtle"
+                      : "border-hairline hover:bg-raised",
                     option.disabled && "cursor-not-allowed opacity-50"
                   )}
                 >
@@ -256,13 +254,13 @@ export function ExportDialog({
                     checked={format === option.value}
                     disabled={option.disabled}
                     onChange={() => setFormat(option.value)}
-                    className="mt-0.5 accent-violet-600"
+                    className="mt-0.5 accent-accent"
                   />
                   <div>
-                    <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                    <span className="text-sm font-semibold text-ink">
                       {option.label}
                     </span>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="text-xs text-ink-muted">
                       {option.description}
                     </p>
                   </div>
@@ -273,15 +271,14 @@ export function ExportDialog({
 
           {/* プレビュー */}
           <div className="mb-4">
-            <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <p className="mb-2 text-sm font-medium text-ink-secondary">
               プレビュー
             </p>
             <pre
               className={cn(
-                "max-h-64 overflow-auto rounded-lg p-4 font-mono text-xs leading-relaxed",
-                "border border-zinc-200 bg-zinc-50",
-                "dark:border-zinc-700 dark:bg-zinc-950",
-                "text-zinc-700 dark:text-zinc-300"
+                "max-h-64 overflow-auto rounded-md p-4 font-mono text-xs leading-relaxed",
+                "border border-hairline bg-raised",
+                "text-ink-secondary"
               )}
             >
               {preview}
@@ -293,17 +290,15 @@ export function ExportDialog({
         <div
           className={cn(
             "flex items-center justify-end gap-3 px-6 py-4",
-            "border-t border-zinc-200 dark:border-zinc-700"
+            "border-t border-hairline"
           )}
         >
           <button
             onClick={handleCopy}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
-              "border border-zinc-300 bg-white text-zinc-700",
-              "hover:bg-zinc-50",
-              "dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
-              "dark:hover:bg-zinc-700"
+              "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors",
+              "border border-hairline text-ink-secondary",
+              "hover:bg-raised"
             )}
           >
             <Copy className="h-4 w-4" />
@@ -313,8 +308,8 @@ export function ExportDialog({
             onClick={handleDownload}
             disabled={format === "srt" && !hasLyrics}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
-              "bg-violet-600 text-white hover:bg-violet-700",
+              "inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors",
+              "bg-accent text-accent-ink hover:bg-accent-hover",
               "disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >

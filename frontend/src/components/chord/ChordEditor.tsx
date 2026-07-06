@@ -57,8 +57,7 @@ export default function ChordEditor({
   return (
     <div
       className={cn(
-        "w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-xl",
-        "dark:border-slate-700 dark:bg-slate-900",
+        "w-72 rounded-xl border border-hairline bg-overlay p-4",
       )}
       onKeyDown={handleKeyDown}
       role="dialog"
@@ -67,23 +66,21 @@ export default function ChordEditor({
       {/* ヘッダー: 現在のコード名 + 閉じるボタン */}
       <div className="mb-3 flex items-start justify-between">
         <div className="flex flex-col">
-          <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+          <span className="font-mono text-2xl font-bold text-ink">
             {chord.chord === "N" ? "N.C." : chord.chord}
           </span>
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             <span
               className={cn(
-                diatonic
-                  ? "text-slate-500 dark:text-slate-400"
-                  : "text-orange-500 dark:text-orange-400",
+                diatonic ? "text-ink-muted" : "text-nondiatonic",
               )}
             >
               {roman}
             </span>
-            <span className={getConfidenceColor(chord.confidence)}>
+            <span className={cn("font-mono tabular-nums", getConfidenceColor(chord.confidence))}>
               {Math.round(chord.confidence * 100)}%
             </span>
-            <span className="text-slate-400 dark:text-slate-500">
+            <span className="font-mono tabular-nums text-ink-muted">
               {chord.start_time.toFixed(1)}s - {chord.end_time.toFixed(1)}s
             </span>
           </div>
@@ -93,8 +90,7 @@ export default function ChordEditor({
           onClick={onClose}
           className={cn(
             "rounded-md p-1 transition-colors",
-            "text-slate-400 hover:bg-slate-100 hover:text-slate-600",
-            "dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300",
+            "text-ink-muted hover:bg-raised hover:text-ink",
           )}
           aria-label="Close editor"
         >
@@ -104,7 +100,7 @@ export default function ChordEditor({
 
       {/* ダイアトニックコード一覧 */}
       <div className="mb-3">
-        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
           <Music className="h-3 w-3" />
           <span>
             Diatonic chords ({keyInfo.key} {keyInfo.scale})
@@ -119,15 +115,15 @@ export default function ChordEditor({
                 type="button"
                 onClick={() => handleDiatonicSelect(dc)}
                 className={cn(
-                  "flex flex-col items-center rounded-md border px-2.5 py-1.5 text-xs transition-colors",
+                  "flex flex-col items-center rounded-sm border px-2.5 py-1.5 text-xs transition-colors",
                   isCurrentChord
-                    ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/50 dark:text-indigo-300"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-600 dark:hover:bg-indigo-950/30",
+                    ? "border-accent bg-accent-subtle text-accent"
+                    : "border-hairline bg-raised text-ink-secondary hover:border-accent hover:bg-accent-subtle",
                 )}
                 aria-label={`Select chord ${dc}`}
               >
-                <span className="font-semibold">{dc}</span>
-                <span className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500">
+                <span className="font-mono font-semibold">{dc}</span>
+                <span className="mt-0.5 text-[10px] text-ink-muted">
                   {toRomanNumeral(dc, keyInfo.key, keyInfo.scale)}
                 </span>
               </button>
@@ -144,11 +140,9 @@ export default function ChordEditor({
           onChange={(e) => setCustomChord(e.target.value)}
           placeholder="Custom chord (e.g. Cm7)"
           className={cn(
-            "flex-1 rounded-md border px-3 py-1.5 text-sm",
-            "border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400",
-            "focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20",
-            "dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500",
-            "dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20",
+            "flex-1 rounded-md border px-3 py-1.5 text-sm font-mono",
+            "border-hairline bg-raised text-ink placeholder:text-ink-muted",
+            "focus:border-accent focus:outline-none",
           )}
           aria-label="Custom chord input"
         />
@@ -157,8 +151,7 @@ export default function ChordEditor({
           disabled={!customChord.trim()}
           className={cn(
             "rounded-md p-1.5 transition-colors",
-            "bg-indigo-600 text-white hover:bg-indigo-700",
-            "dark:bg-indigo-500 dark:hover:bg-indigo-600",
+            "bg-accent text-accent-ink hover:bg-accent-hover",
             "disabled:cursor-not-allowed disabled:opacity-40",
           )}
           aria-label="Save chord"
@@ -170,8 +163,7 @@ export default function ChordEditor({
           onClick={onClose}
           className={cn(
             "rounded-md p-1.5 transition-colors",
-            "border border-slate-200 text-slate-600 hover:bg-slate-100",
-            "dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800",
+            "border border-hairline text-ink-secondary hover:bg-raised",
           )}
           aria-label="Cancel"
         >

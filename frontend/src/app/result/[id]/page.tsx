@@ -27,6 +27,7 @@ import { LyricsSync } from "@/components/lyrics/LyricsSync";
 import { LyricsChordOverlay } from "@/components/lyrics/LyricsChordOverlay";
 import { StructureMap } from "@/components/analysis/StructureMap";
 import { ExportDialog } from "@/components/export/ExportDialog";
+import { Button } from "@/components/ui/Button";
 import { getDiatonicChords } from "@/lib/music-theory";
 import type { AnalysisResult } from "@/types/analysis";
 import type { ChordSegment } from "@/types/chord";
@@ -158,7 +159,7 @@ export default function ResultPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
   }
@@ -166,7 +167,7 @@ export default function ResultPage() {
   if (error || !result || !metadata) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="p-6 bg-destructive/10 text-destructive rounded-xl">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-6 text-destructive">
           {error || "結果が見つかりません"}
         </div>
       </div>
@@ -190,30 +191,27 @@ export default function ResultPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold">{metadata.filename}</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink-muted">
             解析完了
           </p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="outline"
             onClick={handleLLMCorrection}
             disabled={llmLoading}
-            className="flex items-center gap-2 px-4 py-2 text-sm border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
           >
             {llmLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="h-4 w-4" />
             )}
             LLM 補正
-          </button>
-          <button
-            onClick={() => setShowExport(true)}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
-          >
-            <Download className="w-4 h-4" />
+          </Button>
+          <Button onClick={() => setShowExport(true)}>
+            <Download className="h-4 w-4" />
             エクスポート
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -225,9 +223,13 @@ export default function ResultPage() {
       />
 
       {/* ダイアトニックコード */}
-      <div className="mt-4 p-3 bg-muted rounded-lg text-sm">
-        <span className="font-medium">ダイアトニック: </span>
-        <span className="text-muted-foreground">{diatonic.join(" - ")}</span>
+      <div className="mt-4 flex items-baseline gap-3 rounded-md border border-hairline bg-raised px-4 py-3 text-sm">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+          Diatonic
+        </span>
+        <span className="font-mono text-ink-secondary">
+          {diatonic.join("  ")}
+        </span>
       </div>
 
       {/* 波形ビューアー */}
@@ -256,16 +258,16 @@ export default function ResultPage() {
       )}
 
       {/* タブ */}
-      <div className="mt-8 border-b border-border">
+      <div className="mt-8 border-b border-hairline">
         <div className="flex gap-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              className={`border-b-2 px-4 py-2.5 text-sm font-medium transition-colors duration-150 ${
                 activeTab === tab.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "border-accent text-ink"
+                  : "border-transparent text-ink-secondary hover:text-ink"
               }`}
             >
               {tab.label}
@@ -320,35 +322,31 @@ export default function ResultPage() {
                 {structure.map((seg, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 p-3 rounded-lg border border-border"
+                    className="flex items-center gap-4 p-3 rounded-lg border border-hairline"
                   >
                     <span className="font-medium text-sm w-32">
                       {seg.label} {seg.section_number}
                     </span>
-                    <span className="text-sm text-muted-foreground">
+                    <span className="text-sm font-mono tabular-nums text-ink-muted">
                       {seg.start_time.toFixed(1)}s - {seg.end_time.toFixed(1)}s
                     </span>
                     {seg.chord_pattern && (
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-sm text-ink-muted">
                         {seg.chord_pattern}
                       </span>
                     )}
-                    <span className="ml-auto text-xs text-muted-foreground">
+                    <span className="ml-auto text-xs font-mono tabular-nums text-ink-muted">
                       {(seg.confidence * 100).toFixed(0)}%
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-muted-foreground">
+              <div className="text-center py-12 text-ink-muted">
                 <p>楽曲構造が未推定です。</p>
-                <button
-                  onClick={handleLLMCorrection}
-                  disabled={llmLoading}
-                  className="mt-4 px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-                >
+                <Button onClick={handleLLMCorrection} disabled={llmLoading} className="mt-4">
                   LLM で構造推定
-                </button>
+                </Button>
               </div>
             )}
           </div>

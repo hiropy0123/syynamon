@@ -69,7 +69,7 @@ export function LyricsSync({
 
   if (lyrics.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-12 text-zinc-400 dark:text-zinc-500">
+      <div className="flex flex-col items-center justify-center gap-2 py-12 text-ink-muted">
         <Music className="h-8 w-8" />
         <p className="text-sm">歌詞データがありません</p>
       </div>
@@ -81,9 +81,8 @@ export function LyricsSync({
       ref={containerRef}
       className={cn(
         "relative h-full overflow-y-auto",
-        "rounded-lg border border-zinc-200 bg-white",
-        "dark:border-zinc-800 dark:bg-zinc-950",
-        "scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700"
+        "rounded-lg border border-hairline bg-surface",
+        "scrollbar-thin"
       )}
     >
       <div className="space-y-1 p-4">
@@ -105,19 +104,17 @@ export function LyricsSync({
                 }
               }}
               className={cn(
-                "group flex cursor-pointer gap-3 rounded-md px-3 py-2 transition-all",
+                "group flex cursor-pointer gap-3 rounded-sm px-3 py-2 transition-all",
                 isActive
-                  ? "bg-violet-100 dark:bg-violet-900/30"
-                  : "hover:bg-zinc-50 dark:hover:bg-zinc-900/50"
+                  ? "bg-accent-subtle"
+                  : "hover:bg-raised"
               )}
             >
               {/* タイムスタンプ */}
               <div
                 className={cn(
-                  "flex shrink-0 items-center gap-1 pt-0.5 font-mono text-xs",
-                  isActive
-                    ? "text-violet-600 dark:text-violet-400"
-                    : "text-zinc-400 dark:text-zinc-500"
+                  "flex shrink-0 items-center gap-1 pt-0.5 font-mono text-xs tabular-nums",
+                  isActive ? "text-accent" : "text-ink-muted"
                 )}
               >
                 <Clock className="h-3 w-3" />
@@ -133,10 +130,10 @@ export function LyricsSync({
                       <span
                         key={`${chord.start_time}-${ci}`}
                         className={cn(
-                          "inline-block rounded px-1.5 py-0.5 font-mono text-xs font-semibold",
+                          "inline-block rounded-sm px-1.5 py-0.5 font-mono text-xs font-semibold",
                           isActive
-                            ? "bg-violet-200 text-violet-800 dark:bg-violet-800 dark:text-violet-200"
-                            : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                            ? "bg-accent-subtle text-accent"
+                            : "bg-raised text-ink-secondary"
                         )}
                       >
                         {chord.chord}
@@ -149,9 +146,7 @@ export function LyricsSync({
                 <p
                   className={cn(
                     "text-sm leading-relaxed",
-                    isActive
-                      ? "font-bold text-zinc-900 dark:text-zinc-50"
-                      : "text-zinc-700 dark:text-zinc-300"
+                    isActive ? "font-bold text-ink" : "text-ink-secondary"
                   )}
                 >
                   {segment.text}

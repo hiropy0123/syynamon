@@ -88,7 +88,7 @@ export function LyricsChordOverlay({
 
   if (lyrics.length === 0) {
     return (
-      <div className="py-8 text-center text-sm text-zinc-400 dark:text-zinc-500">
+      <div className="py-8 text-center text-sm text-ink-muted">
         歌詞データがありません
       </div>
     );
@@ -97,8 +97,7 @@ export function LyricsChordOverlay({
   return (
     <div
       className={cn(
-        "rounded-lg border border-zinc-200 bg-white p-6",
-        "dark:border-zinc-800 dark:bg-zinc-950",
+        "rounded-lg border border-hairline bg-surface p-6",
         "font-mono text-sm leading-relaxed"
       )}
     >
@@ -110,7 +109,7 @@ export function LyricsChordOverlay({
               <pre
                 className={cn(
                   "whitespace-pre font-mono text-sm font-bold",
-                  "text-violet-600 dark:text-violet-400"
+                  "text-accent"
                 )}
               >
                 {renderChordString(line.chordLine)}
@@ -121,7 +120,7 @@ export function LyricsChordOverlay({
             <pre
               className={cn(
                 "whitespace-pre-wrap font-mono text-sm",
-                "text-zinc-800 dark:text-zinc-200"
+                "text-ink"
               )}
             >
               {line.lyricText}
