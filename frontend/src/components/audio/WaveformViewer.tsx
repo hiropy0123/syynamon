@@ -12,6 +12,7 @@ import {
   playbackTimeAtom,
   isPlayingAtom,
 } from "@/stores/atoms/playback-atoms";
+import { darkTheme, hexToRgba } from "@/styles/tokens";
 import { getConfidenceRegionColor } from "@/lib/utils";
 import type { ChordSegment } from "@/types/chord";
 
@@ -48,14 +49,14 @@ export default function WaveformViewer({
         secondaryLabelInterval: 1,
         style: {
           fontSize: "11px",
-          color: "#94a3b8",
+          color: darkTheme["--text-muted"],
         },
       }),
       HoverPlugin.create({
-        lineColor: "#6366f1",
+        lineColor: darkTheme["--accent"],
         lineWidth: 2,
-        labelBackground: "#1e1b4b",
-        labelColor: "#e0e7ff",
+        labelBackground: darkTheme["--bg-overlay"],
+        labelColor: darkTheme["--text-primary"],
         labelSize: "12px",
       }),
     ];
@@ -64,9 +65,9 @@ export default function WaveformViewer({
   const { wavesurfer, isReady } = useWavesurfer({
     container: containerRef,
     url: audioUrl,
-    waveColor: "#cbd5e1",
-    progressColor: "#6366f1",
-    cursorColor: "#818cf8",
+    waveColor: darkTheme["--border-strong"],
+    progressColor: darkTheme["--accent"],
+    cursorColor: darkTheme["--accent-hover"],
     cursorWidth: 2,
     height: 128,
     barWidth: 2,
@@ -150,7 +151,7 @@ export default function WaveformViewer({
         id: `beat-${index}`,
         start: beat,
         end: beat,
-        color: "rgba(148, 163, 184, 0.5)",
+        color: hexToRgba(darkTheme["--border-strong"], 0.5),
         drag: false,
         resize: false,
       });
@@ -170,7 +171,7 @@ export default function WaveformViewer({
 
   return (
     <div
-      className="relative w-full rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
+      className="relative w-full rounded-lg border border-hairline bg-surface p-4"
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="application"
@@ -179,9 +180,9 @@ export default function WaveformViewer({
       <div ref={containerRef} className="w-full" />
 
       {!isReady && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/80 dark:bg-slate-900/80">
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-surface/80">
+          <div className="flex items-center gap-2 text-sm text-ink-muted">
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
             Loading waveform...
           </div>
         </div>
