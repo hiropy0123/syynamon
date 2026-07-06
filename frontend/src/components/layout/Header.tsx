@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { Music } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -9,42 +11,66 @@ const navLinks = [
   { href: "/history", label: "History" },
 ] as const;
 
+/** アンバーの波形グリフロゴ */
+function LogoGlyph() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      className="text-accent"
+    >
+      <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <line x1="3" y1="7" x2="3" y2="13" />
+        <line x1="7" y1="4" x2="7" y2="16" />
+        <line x1="11" y1="8" x2="11" y2="12" />
+        <line x1="15" y1="5" x2="15" y2="15" />
+        <line x1="19" y1="9" x2="19" y2="11" />
+      </g>
+    </svg>
+  );
+}
+
 /** アプリヘッダー - ロゴ、ナビゲーション、テーマ切替 */
 export function Header() {
+  const pathname = usePathname();
+
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full",
-        "border-b border-zinc-200 bg-white/80 backdrop-blur-md",
-        "dark:border-zinc-800 dark:bg-zinc-950/80"
-      )}
-    >
+    <header className="sticky top-0 z-50 w-full border-b border-hairline bg-canvas/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* ロゴ */}
-        <Link href="/" className="flex items-center gap-2">
-          <Music className="h-6 w-6 text-violet-600 dark:text-violet-400" />
-          <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Syynamon
+        <Link href="/" className="flex items-center gap-2.5">
+          <LogoGlyph />
+          <span className="text-[15px] font-semibold tracking-[0.14em] text-ink">
+            SYYNAMON
           </span>
         </Link>
 
         {/* ナビゲーション */}
-        <nav className="flex items-center gap-1">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
-                "dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="flex h-14 items-center gap-1">
+          {navLinks.map((link) => {
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "flex h-14 items-center border-b-2 px-3 text-[13px] font-medium transition-colors duration-150",
+                  isActive
+                    ? "border-accent text-ink"
+                    : "border-transparent text-ink-secondary hover:text-ink"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
 
-          <div className="ml-2 border-l border-zinc-200 pl-2 dark:border-zinc-800">
+          <div className="ml-2 border-l border-hairline pl-2">
             <ThemeToggle />
           </div>
         </nav>
