@@ -170,12 +170,10 @@ export default function ChordSuggestions({
 
               {/* 右側: Apply / Dismiss ボタン */}
               {!correction.applied && (
-                <div className="flex flex-shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      onApply(index, correction.suggested_chord)
-                    }
+                    onClick={() => onApply(index, correction.suggested_chord)}
                     className={cn(
                       "rounded-md p-1.5 transition-colors",
                       "bg-accent text-accent-ink hover:bg-accent-hover",
