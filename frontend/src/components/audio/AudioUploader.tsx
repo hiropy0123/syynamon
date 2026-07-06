@@ -110,13 +110,9 @@ export function AudioUploader({ onFileSelected }: AudioUploaderProps) {
         }}
         className={cn(
           "group relative flex cursor-pointer flex-col items-center justify-center",
-          "rounded-xl border-2 border-dashed p-8 transition-all duration-200",
-          "border-zinc-300 bg-zinc-50 hover:border-violet-400 hover:bg-violet-50/50",
-          "dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-violet-500 dark:hover:bg-violet-950/30",
-          isDragging && [
-            "border-violet-500 bg-violet-50 ring-2 ring-violet-500/20",
-            "dark:border-violet-400 dark:bg-violet-950/50 dark:ring-violet-400/20",
-          ]
+          "rounded-lg border border-dashed p-8 transition-colors duration-150",
+          "border-strong bg-surface hover:border-accent",
+          isDragging && "border-accent bg-accent-subtle"
         )}
       >
         <input
@@ -130,44 +126,38 @@ export function AudioUploader({ onFileSelected }: AudioUploaderProps) {
 
         <Upload
           className={cn(
-            "mb-3 h-10 w-10 transition-colors",
-            "text-zinc-400 group-hover:text-violet-500",
-            "dark:text-zinc-600 dark:group-hover:text-violet-400",
-            isDragging && "text-violet-500 dark:text-violet-400"
+            "mb-3 h-10 w-10 transition-colors duration-150",
+            "text-ink-muted group-hover:text-accent",
+            isDragging && "text-accent"
           )}
         />
 
-        <p className="mb-1 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <p className="mb-1 text-sm font-medium text-ink-secondary">
           {isDragging
             ? "ここにドロップしてアップロード"
             : "クリックまたはドラッグ & ドロップ"}
         </p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-500">
-          MP3 / WAV (最大 {formatFileSize(MAX_FILE_SIZE)})
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+          MP3 / WAV — MAX {formatFileSize(MAX_FILE_SIZE)}
         </p>
       </div>
 
       {/* エラー表示 */}
       {error && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        <div className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
 
       {/* 選択済みファイル情報 */}
       {selectedFile && !error && (
-        <div
-          className={cn(
-            "mt-3 flex items-center gap-3 rounded-lg border px-4 py-3",
-            "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-          )}
-        >
-          <FileAudio className="h-5 w-5 shrink-0 text-violet-500 dark:text-violet-400" />
+        <div className="mt-3 flex items-center gap-3 rounded-md border border-hairline bg-raised px-4 py-3">
+          <FileAudio className="h-5 w-5 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            <p className="truncate text-sm font-medium text-ink">
               {selectedFile.name}
             </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-500">
+            <p className="font-mono text-xs tabular-nums text-ink-muted">
               {formatFileSize(selectedFile.size)}
             </p>
           </div>
@@ -177,11 +167,7 @@ export function AudioUploader({ onFileSelected }: AudioUploaderProps) {
               e.stopPropagation();
               clearSelection();
             }}
-            className={cn(
-              "rounded-md p-1 transition-colors",
-              "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600",
-              "dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
-            )}
+            className="rounded-sm p-1 text-ink-muted transition-colors duration-150 hover:bg-overlay hover:text-ink"
             aria-label="選択を解除"
           >
             <X className="h-4 w-4" />
