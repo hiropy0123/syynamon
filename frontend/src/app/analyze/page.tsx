@@ -47,7 +47,7 @@ export default function AnalyzePage() {
     <div className="max-w-3xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <h1 className="text-3xl font-bold mb-2">音声解析</h1>
-        <p className="text-muted-foreground">
+        <p className="text-ink-secondary">
           音声ファイルをアップロードしてコード進行を解析します
         </p>
       </div>
@@ -61,14 +61,14 @@ export default function AnalyzePage() {
           <div className="mt-8">
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 text-sm text-ink-secondary hover:text-ink transition-colors"
             >
               <Settings className="w-4 h-4" />
               解析設定
             </button>
 
             {showSettings && (
-              <div className="mt-4 p-6 border border-border rounded-xl space-y-4">
+              <div className="mt-4 space-y-4 rounded-lg border border-hairline bg-surface p-6">
                 {/* コードタイプ */}
                 <div>
                   <label className="text-sm font-medium mb-2 block">
@@ -84,10 +84,10 @@ export default function AnalyzePage() {
                             : [...analysisSettings.chordTypes, type];
                           updateSettings({ chordTypes: types });
                         }}
-                        className={`px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+                        className={`rounded-sm border px-3 py-1.5 text-sm transition-colors duration-150 ${
                           analysisSettings.chordTypes.includes(type)
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "border-border hover:bg-muted"
+                            ? "border-accent bg-accent-subtle text-accent"
+                            : "border-hairline text-ink-secondary hover:bg-raised"
                         }`}
                       >
                         {type}
@@ -99,7 +99,10 @@ export default function AnalyzePage() {
                 {/* 確信度しきい値 */}
                 <div>
                   <label className="text-sm font-medium mb-2 block">
-                    確信度しきい値: {analysisSettings.confidenceThreshold.toFixed(2)}
+                    確信度しきい値:{" "}
+                    <span className="font-mono tabular-nums">
+                      {analysisSettings.confidenceThreshold.toFixed(2)}
+                    </span>
                   </label>
                   <input
                     type="range"
@@ -127,8 +130,8 @@ export default function AnalyzePage() {
                     }
                     className={`w-12 h-6 rounded-full transition-colors ${
                       analysisSettings.enableLyrics
-                        ? "bg-primary"
-                        : "bg-muted-foreground/30"
+                        ? "bg-accent"
+                        : "bg-strong"
                     }`}
                   >
                     <div
@@ -152,8 +155,8 @@ export default function AnalyzePage() {
                     }
                     className={`w-12 h-6 rounded-full transition-colors ${
                       analysisSettings.enableLLMCorrection
-                        ? "bg-primary"
-                        : "bg-muted-foreground/30"
+                        ? "bg-accent"
+                        : "bg-strong"
                     }`}
                   >
                     <div
@@ -177,10 +180,10 @@ export default function AnalyzePage() {
                         <button
                           key={provider}
                           onClick={() => updateSettings({ llmProvider: provider })}
-                          className={`px-4 py-1.5 text-sm rounded-lg border transition-colors capitalize ${
+                          className={`rounded-sm border px-4 py-1.5 text-sm capitalize transition-colors duration-150 ${
                             analysisSettings.llmProvider === provider
-                              ? "bg-primary text-primary-foreground border-primary"
-                              : "border-border hover:bg-muted"
+                              ? "border-accent bg-accent-subtle text-accent"
+                              : "border-hairline text-ink-secondary hover:bg-raised"
                           }`}
                         >
                           {provider}
@@ -194,14 +197,14 @@ export default function AnalyzePage() {
           </div>
 
           {isSubmitting && (
-            <div className="mt-6 text-center text-muted-foreground">
-              <Music className="w-6 h-6 animate-spin mx-auto mb-2" />
+            <div className="mt-6 text-center text-ink-secondary">
+              <Music className="w-6 h-6 animate-spin mx-auto mb-2 text-accent" />
               アップロード中...
             </div>
           )}
 
           {error && (
-            <div className="mt-6 p-4 bg-destructive/10 text-destructive rounded-lg text-sm">
+            <div className="mt-6 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
               {error}
             </div>
           )}
@@ -212,11 +215,11 @@ export default function AnalyzePage() {
       {jobId && (
         <div className="mt-8">
           {selectedFile && (
-            <div className="mb-6 p-4 bg-muted rounded-lg flex items-center gap-3">
-              <Music className="w-5 h-5 text-primary" />
+            <div className="mb-6 flex items-center gap-3 rounded-md border border-hairline bg-raised p-4">
+              <Music className="w-5 h-5 text-accent" />
               <div>
                 <p className="font-medium text-sm">{selectedFile.name}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-mono text-xs tabular-nums text-ink-muted">
                   {(selectedFile.size / (1024 * 1024)).toFixed(1)} MB
                 </p>
               </div>

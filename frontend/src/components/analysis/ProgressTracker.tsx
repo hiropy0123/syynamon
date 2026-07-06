@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { CheckCircle2, Circle, Loader2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MicroLabel } from "@/components/ui/MicroLabel";
 import {
   useAnalysisProgress,
   ANALYSIS_STAGES,
@@ -61,27 +62,35 @@ export function ProgressTracker({
       {/* プログレスバー */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium text-zinc-700 dark:text-zinc-300">
-            {progress?.status === "completed"
-              ? "解析完了"
-              : progress?.status === "failed"
-                ? "解析失敗"
-                : "解析中..."}
-          </span>
-          <span className="tabular-nums text-zinc-500 dark:text-zinc-500">
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-ink">
+              {progress?.status === "completed"
+                ? "解析完了"
+                : progress?.status === "failed"
+                  ? "解析失敗"
+                  : "解析中..."}
+            </span>
+            {isConnected && progress?.status === "processing" && (
+              <span className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-confidence-high" />
+                <MicroLabel>Live</MicroLabel>
+              </span>
+            )}
+          </div>
+          <span className="font-mono tabular-nums text-ink-muted">
             {Math.round(progressPercent)}%
           </span>
         </div>
 
-        <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+        <div className="h-[3px] w-full overflow-hidden rounded-full bg-raised">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500 ease-out",
               progress?.status === "failed"
-                ? "bg-red-500"
+                ? "bg-destructive"
                 : progress?.status === "completed"
-                  ? "bg-green-500"
-                  : "bg-violet-500"
+                  ? "bg-confidence-high"
+                  : "bg-accent"
             )}
             style={{ width: `${progressPercent}%` }}
           />
@@ -89,44 +98,40 @@ export function ProgressTracker({
 
         {/* ETA 表示 */}
         {progress?.eta_seconds != null && progress.status === "processing" && (
-          <p className="text-xs text-zinc-500 dark:text-zinc-500">
+          <p className="font-mono text-xs tabular-nums text-ink-muted">
             残り約 {Math.ceil(progress.eta_seconds)} 秒
           </p>
         )}
       </div>
 
       {/* ステージリスト */}
-      <ul className="space-y-2">
+      <ul className="divide-y divide-hairline rounded-lg border border-hairline bg-surface">
         {ANALYSIS_STAGES.map((stage) => {
           const status = getStageStatus(stage.id);
           return (
-            <li key={stage.id} className="flex items-center gap-3">
+            <li key={stage.id} className="flex items-center gap-3 px-4 py-2.5">
               {/* ステータスアイコン */}
               {status === "completed" && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500 dark:text-green-400" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-confidence-high" />
               )}
               {status === "active" && (
-                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-violet-500 dark:text-violet-400" />
+                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-accent" />
               )}
               {status === "pending" && (
-                <Circle className="h-5 w-5 shrink-0 text-zinc-300 dark:text-zinc-700" />
+                <Circle className="h-5 w-5 shrink-0 text-strong" />
               )}
               {status === "error" && (
-                <AlertCircle className="h-5 w-5 shrink-0 text-red-500 dark:text-red-400" />
+                <AlertCircle className="h-5 w-5 shrink-0 text-destructive" />
               )}
 
               {/* ステージラベル */}
               <span
                 className={cn(
                   "text-sm",
-                  status === "completed" &&
-                    "text-zinc-500 dark:text-zinc-500",
-                  status === "active" &&
-                    "font-medium text-zinc-900 dark:text-zinc-100",
-                  status === "pending" &&
-                    "text-zinc-400 dark:text-zinc-600",
-                  status === "error" &&
-                    "font-medium text-red-600 dark:text-red-400"
+                  status === "completed" && "text-ink-muted",
+                  status === "active" && "font-medium text-ink",
+                  status === "pending" && "text-ink-muted",
+                  status === "error" && "font-medium text-destructive"
                 )}
               >
                 {stage.label}
@@ -138,7 +143,7 @@ export function ProgressTracker({
 
       {/* 接続状態インジケーター */}
       {!isConnected && progress?.status === "processing" && (
-        <div className="flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-xs text-yellow-700 dark:border-yellow-900 dark:bg-yellow-950/50 dark:text-yellow-400">
+        <div className="flex items-center gap-2 rounded-md border border-confidence-medium/40 bg-confidence-medium/10 px-3 py-2 text-xs text-confidence-medium">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>サーバーとの接続が切れました。再接続を試みています...</span>
         </div>
@@ -146,7 +151,7 @@ export function ProgressTracker({
 
       {/* エラーメッセージ */}
       {progress?.status === "failed" && progress.error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {progress.error}
         </div>
       )}
