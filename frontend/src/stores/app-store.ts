@@ -30,7 +30,7 @@ export const useAppStore = create<AppStore>()(
   devtools(
     persist(
       (set) => ({
-        theme: "system",
+        theme: "dark",
         setTheme: (theme) => set({ theme }),
 
         analysisSettings: {
